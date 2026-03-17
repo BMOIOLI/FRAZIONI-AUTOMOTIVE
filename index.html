@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operazione Tagliando</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #22c55e;
+      --green-bg: #f0fdf4;
+      --red: #ef4444;
+      --red-bg: #fef2f2;
+      --yellow: #eab308;
+      --yellow-bg: #fefce8;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-wrap p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    .teams-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .team-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 2px solid transparent;
+      background: #f8fafc;
+      opacity: 0.6;
+      transition: all 0.2s ease;
+    }
+
+    .team-badge.active { opacity: 1; }
+    .team-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .setup {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 36px;
+      text-align: center;
+    }
+
+    .icon-circle {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #dbeafe;
+      color: var(--blue);
+      font-size: 34px;
+    }
+
+    .setup h2 { margin: 0 0 8px; font-size: 32px; }
+    .setup p { color: var(--muted); margin-bottom: 28px; }
+
+    .counter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .icon-btn:not(:disabled):hover { background: #cbd5e1; }
+
+    .big-number {
+      width: 70px;
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--blue);
+    }
+
+    .primary-btn, .dark-btn {
+      width: 100%;
+      padding: 16px 22px;
+      border-radius: 18px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .primary-btn {
+      background: var(--blue);
+      color: white;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
+    }
+
+    .primary-btn:hover { background: var(--blue-dark); }
+
+    .dark-btn {
+      background: #0f172a;
+      color: white;
+      max-width: 320px;
+      margin: 0 auto;
+      display: inline-block;
+    }
+
+    .dark-btn:hover { background: #1e293b; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .team-card {
+      padding: 14px;
+      border-radius: 22px;
+      border: 2px solid #f1f5f9;
+      background: white;
+      transition: all 0.2s ease;
+    }
+
+    .team-card.active {
+      transform: scale(1.03);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .team-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .score-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .car-box {
+      position: relative;
+      min-height: 96px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .parts-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .part-block {
+      width: 18px;
+      height: 36px;
+      border-radius: 5px;
+      background: #e2e8f0;
+      opacity: 0.25;
+      transition: all 0.4s ease;
+    }
+
+    .car-emoji {
+      position: absolute;
+      right: 12px;
+      bottom: 6px;
+      font-size: 20px;
+    }
+
+    .bounce {
+      animation: bounce 1s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .quiz-card {
+      position: relative;
+      min-height: 430px;
+      padding: 34px;
+      overflow: hidden;
+    }
+
+    .quiz-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      margin-top: 8px;
+    }
+
+    .quiz-step {
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gear {
+      display: inline-block;
+      animation: spinSlow 8s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .turn-pill {
+      background: #f1f5f9;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .question {
+      font-size: 34px;
+      line-height: 1.35;
+      margin: 0 0 34px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .option-btn {
+      padding: 20px;
+      text-align: left;
+      border: 2px solid #f1f5f9;
+      border-radius: 20px;
+      background: rgba(248, 250, 252, 0.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .option-btn:hover {
+      border-color: #60a5fa;
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    .feedback, .event-screen, .winner-screen {
+      padding: 42px;
+      text-align: center;
+    }
+
+    .feedback {
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 4px solid transparent;
+    }
+
+    .feedback.success { background: var(--green-bg); border-color: #bbf7d0; }
+    .feedback.error { background: var(--red-bg); border-color: #fecaca; }
+    .feedback-icon { font-size: 72px; margin-bottom: 16px; }
+    .feedback h3 { font-size: 42px; margin: 0 0 10px; }
+    .feedback p { font-size: 20px; color: #475569; max-width: 640px; }
+
+    .event-screen {
+      max-width: 860px;
+      margin: 0 auto;
+      border: 4px solid #facc15;
+    }
+
+    .event-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--yellow-bg);
+      margin: 0 auto 24px;
+      font-size: 46px;
+    }
+
+    .event-screen h2 {
+      margin: 0 0 18px;
+      font-size: 42px;
+      text-transform: uppercase;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .event-screen p {
+      font-size: 30px;
+      color: #334155;
+      margin-bottom: 30px;
+    }
+
+    .winner-screen {
+      max-width: 980px;
+      margin: 0 auto;
+      border-top: 10px solid var(--green);
+    }
+
+    .trophy {
+      font-size: 78px;
+      margin-bottom: 14px;
+      display: inline-block;
+      animation: bounce 1s infinite;
+    }
+
+    .winner-screen h2 {
+      margin: 0 0 10px;
+      font-size: 56px;
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+
+    .winner-name {
+      font-size: 34px;
+      font-weight: 900;
+      margin-bottom: 32px;
+    }
+
+    .complete-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 28px;
+    }
+
+    .complete-box p {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .part-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .part-tag {
+      color: white;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .restart-btn {
+      max-width: 340px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { order: 2; }
+      .main { order: 1; }
+      .question { font-size: 28px; }
+    }
+
+    @media (max-width: 720px) {
+      .container { padding: 14px; }
+      .header, .setup, .quiz-card, .feedback, .event-screen, .winner-screen { padding: 22px; }
+      .options { grid-template-columns: 1fr; }
+      .question { font-size: 24px; }
+      .event-screen p { font-size: 22px; }
+      .winner-screen h2 { font-size: 40px; }
+      .winner-name { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const CAR_PARTS = [
+      { id: 'chassis', name: 'Telaio', color: '#9ca3af' },
+      { id: 'engine', name: 'Motore', color: '#ef4444' },
+      { id: 'wheels', name: 'Ruote', color: '#111827' },
+      { id: 'body', name: 'Carrozzeria', color: '#3b82f6' },
+      { id: 'interior', name: 'Interni', color: '#9a3412' },
+      { id: 'electronics', name: 'Centralina', color: '#facc15' }
+    ];
+
+    const TEAM_PRESETS = [
+      { name: 'Team Rosso', color: '#ef4444', border: '#f87171', bg: '#fef2f2' },
+      { name: 'Team Blu', color: '#3b82f6', border: '#60a5fa', bg: '#eff6ff' },
+      { name: 'Team Verde', color: '#22c55e', border: '#4ade80', bg: '#f0fdf4' },
+      { name: 'Team Giallo', color: '#eab308', border: '#facc15', bg: '#fefce8' },
+      { name: 'Team Viola', color: '#a855f7', border: '#c084fc', bg: '#faf5ff' },
+      { name: 'Team Arancio', color: '#f97316', border: '#fb923c', bg: '#fff7ed' },
+    ];
+
+    const PROBLEMS = [
+      {
+        question: "Il serbatoio dell'olio contiene 4 litri. Il meccanico ne ha riempito i 3/4. Quanti litri mancano per arrivare al pieno?",
+        options: ["1 litro", "3 litri", "0.5 litri", "2 litri"],
+        correct: 0,
+        topic: "Livello Olio"
+      },
+      {
+        question: "Le pastiglie dei freni hanno uno spessore di 12mm. Sono usurate per i 2/3. Quanti millimetri di pastiglia sono rimasti?",
+        options: ["8mm", "4mm", "6mm", "2mm"],
+        correct: 1,
+        topic: "Sistema Frenante"
+      },
+      {
+        question: "Il liquido del radiatore è sceso: ora è a 2/5 della capacità totale di 5 litri. Quanti litri sono presenti ora?",
+        options: ["2 litri", "3 litri", "1 litro", "2.5 litri"],
+        correct: 0,
+        topic: "Raffreddamento"
+      },
+      {
+        question: "Hai percorso i 5/8 di un viaggio di 80km prima che si accendesse la spia della revisione. Quanti km hai percorso?",
+        options: ["40km", "50km", "60km", "30km"],
+        correct: 1,
+        topic: "Chilometraggio"
+      },
+      {
+        question: "Il costo del tagliando è di 240€. Se i pezzi di ricambio costano i 5/6 del totale, quanto costa la manodopera?",
+        options: ["200€", "30€", "40€", "60€"],
+        correct: 2,
+        topic: "Fattura"
+      },
+      {
+        question: "La batteria è carica per i 3/10 della sua capacità totale di 60Ah. Quanti Ah mancano per la carica completa?",
+        options: ["18 Ah", "42 Ah", "20 Ah", "30 Ah"],
+        correct: 1,
+        topic: "Elettronica"
+      },
+      {
+        question: "Una gomma nuova ha 8mm di battistrada. Se è consumata per 1/4, quanti mm restano?",
+        options: ["2mm", "6mm", "4mm", "7mm"],
+        correct: 1,
+        topic: "Pneumatici"
+      },
+      {
+        question: "Il filtro dell'aria costa 30€. Se ricevi uno sconto di 1/5, quanto pagherai il filtro?",
+        options: ["24€", "25€", "6€", "20€"],
+        correct: 0,
+        topic: "Ricambi"
+      },
+      {
+        question: "Un bullone deve essere stretto a 100Nm. Sei arrivato ai 4/5 della forza necessaria. Quanti Nm mancano?",
+        options: ["80 Nm", "25 Nm", "20 Nm", "10 Nm"],
+        correct: 2,
+        topic: "Serraggio"
+      }
+    ];
+
+    const EVENTS = [
+      { text: "Attrezzo smarrito! Perdi un turno per cercarlo.", type: 'bad' },
+      { text: "Sconto fedeltà dal fornitore! Guadagni un pezzo extra gratis!", type: 'good' },
+      { text: "Caffè offerto dal capo officina! La squadra è più veloce.", type: 'neutral' },
+      { text: "Pneumatico forato durante il test! Perdi un pezzo.", type: 'bad' },
+      { text: "L'apprendista ha fatto un ottimo lavoro! Guadagna un pezzo.", type: 'good' }
+    ];
+
+    const state = {
+      gameState: 'setup',
+      numTeams: 2,
+      teams: [],
+      turn: 0,
+      currentEvent: null,
+      feedback: null
+    };
+
+    function initializeTeams() {
+      state.teams = Array.from({ length: state.numTeams }, (_, i) => ({
+        ...TEAM_PRESETS[i],
+        id: i,
+        parts: [],
+        currentStep: 0
+      }));
+      state.turn = 0;
+      state.currentEvent = null;
+      state.feedback = null;
+      state.gameState = 'playing';
+      render();
+    }
+
+    function handleAnswer(optionIndex) {
+      const currentTeam = state.teams[state.turn];
+      const problem = PROBLEMS[currentTeam.currentStep % PROBLEMS.length];
+      const isCorrect = optionIndex === problem.correct;
+      const showEvent = Math.random() > 0.75;
+
+      if (isCorrect) {
+        if (currentTeam.parts.length < CAR_PARTS.length) {
+          const nextPart = CAR_PARTS[currentTeam.parts.length];
+          currentTeam.parts.push(nextPart);
+        }
+        currentTeam.currentStep += 1;
+        state.feedback = { type: 'success', message: 'Ottimo lavoro! Pezzo montato con successo.' };
+      } else {
+        if (currentTeam.parts.length > 0) {
+          currentTeam.parts.pop();
+          state.feedback = { type: 'error', message: 'Errore nel montaggio! Abbiamo dovuto smontare un pezzo.' };
+        } else {
+          state.feedback = { type: 'error', message: 'Risposta errata! Fortunatamente non avevi ancora pezzi montati.' };
+        }
+      }
+
+      if (currentTeam.parts.length === CAR_PARTS.length) {
+        state.gameState = 'winner';
+        state.feedback = null;
+        render();
+        return;
+      }
+
+      render();
+
+      setTimeout(() => {
+        state.feedback = null;
+        if (showEvent) {
+          triggerRandomEvent();
+        } else {
+          nextTurn();
+        }
+      }, 2000);
+    }
+
+    function triggerRandomEvent() {
+      const event = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+      state.currentEvent = event;
+      state.gameState = 'event';
+
+      const currentTeam = state.teams[state.turn];
+      if (event.type === 'good') {
+        if (currentTeam.parts.length < CAR_PARTS.length) {
+          currentTeam.parts.push(CAR_PARTS[currentTeam.parts.length]);
+        }
+      } else if (event.type === 'bad') {
+        if (currentTeam.parts.length > 0) {
+          currentTeam.parts.pop();
+        }
+      }
+
+      if (currentTeam.parts.length === CAR_PARTS.length) {
+        state.gameState = 'winner';
+      }
+
+      render();
+    }
+
+    function nextTurn() {
+      state.turn = (state.turn + 1) % state.teams.length;
+      state.gameState = 'playing';
+      state.currentEvent = null;
+      render();
+    }
+
+    function resetGame() {
+      state.teams = [];
+      state.turn = 0;
+      state.currentEvent = null;
+      state.feedback = null;
+      state.gameState = 'setup';
+      render();
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function renderHeader() {
+      const teamsStrip = state.gameState !== 'setup'
+        ? `<div class="teams-strip">${state.teams.map((t, idx) => `
+            <div class="team-badge ${state.turn === idx ? 'active' : ''}" style="border-color:${state.turn === idx ? t.border : 'transparent'}; background:${state.turn === idx ? t.bg : '#f8fafc'};">
+              <span class="team-dot" style="background:${t.color}"></span>
+              ${escapeHtml(t.name)} ${state.turn === idx ? '🔧' : ''}
+            </div>
+          `).join('')}</div>`
+        : '';
+
+      return `
+        <header class="header">
+          <div class="title-wrap">
+            <h1>🔧 OPERAZIONE TAGLIANDO</h1>
+            <p>Sfida di frazioni multiteam</p>
+          </div>
+          ${teamsStrip}
+        </header>
+      `;
+    }
+
+    function renderSetup() {
+      return `
+        <section class="card setup">
+          <div class="icon-circle">👥</div>
+          <h2>Configura la Squadra</h2>
+          <p>Quante squadre partecipano al tagliando?</p>
+
+          <div class="counter">
+            <button class="icon-btn" onclick="changeTeams(-1)" ${state.numTeams <= 2 ? 'disabled' : ''}>−</button>
+            <div class="big-number">${state.numTeams}</div>
+            <button class="icon-btn" onclick="changeTeams(1)" ${state.numTeams >= 6 ? 'disabled' : ''}>+</button>
+          </div>
+
+          <button class="primary-btn" onclick="initializeTeams()">Inizia la Gara</button>
+        </section>
+      `;
+    }
+
+    function renderCarVisualizer(team) {
+      return `
+        <div class="car-box">
+          <div class="parts-row">
+            ${CAR_PARTS.map(part => {
+              const isOwned = team.parts.some(p => p.id === part.id);
+              return `<div class="part-block" style="background:${isOwned ? part.color : '#e2e8f0'}; opacity:${isOwned ? 1 : 0.25};"></div>`;
+            }).join('')}
+          </div>
+          <div class="car-emoji ${team.parts.length === CAR_PARTS.length ? 'bounce' : ''}" style="color:${team.color}">🚗</div>
+        </div>
+      `;
+    }
+
+    function renderSidebar() {
+      return `
+        <aside class="sidebar">
+          ${state.teams.map(team => `
+            <div class="team-card ${state.turn === team.id ? 'active' : ''}" style="border-color:${state.turn === team.id ? team.border : '#f1f5f9'};">
+              <div class="team-card-head">
+                <span style="color:${team.color}">${escapeHtml(team.name)}</span>
+                <span class="score-pill">${team.parts.length}/6</span>
+              </div>
+              ${renderCarVisualizer(team)}
+            </div>
+          `).join('')}
+        </aside>
+      `;
+    }
+
+    function renderQuiz() {
+      const team = state.teams[state.turn];
+      const problem = PROBLEMS[team.currentStep % PROBLEMS.length];
+
+      if (state.feedback) {
+        const success = state.feedback.type === 'success';
+        return `
+          <div class="card feedback ${success ? 'success' : 'error'}">
+            <div class="feedback-icon">${success ? '✅' : '❌'}</div>
+            <h3>${success ? 'Ottimo!' : 'Peccato!'}</h3>
+            <p>${escapeHtml(state.feedback.message)}</p>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="card quiz-card">
+          <div class="quiz-topbar" style="background:${team.color}"></div>
+          <div class="quiz-meta">
+            <div class="quiz-step"><span class="gear">⚙️</span> Tappa ${team.currentStep + 1}: ${escapeHtml(problem.topic)}</div>
+            <div class="turn-pill">Turno di: <span style="color:${team.color}">${escapeHtml(team.name)}</span></div>
+          </div>
+
+          <h2 class="question">${escapeHtml(problem.question)}</h2>
+
+          <div class="options">
+            ${problem.options.map((opt, i) => `
+              <button class="option-btn" onclick="handleAnswer(${i})">
+                <span>${escapeHtml(opt)}</span>
+                <span>→</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPlaying() {
+      return `
+        <section class="layout">
+          ${renderSidebar()}
+          <div class="main">${renderQuiz()}</div>
+        </section>
+      `;
+    }
+
+    function renderEvent() {
+      return `
+        <section class="card event-screen">
+          <div class="event-icon">⚠️</div>
+          <h2>Imprevisto in officina!</h2>
+          <p>${escapeHtml(state.currentEvent ? state.currentEvent.text : '')}</p>
+          <button class="dark-btn" onclick="nextTurn()">Ricevuto! Continua</button>
+        </section>
+      `;
+    }
+
+    function renderWinner() {
+      const winner = state.teams[state.turn];
+      return `
+        <section class="card winner-screen">
+          <div class="trophy">🏆</div>
+          <h2>Gara Conclusa!</h2>
+          <div class="winner-name" style="color:${winner.color}">🏆 ${escapeHtml(winner.name)} Vince! 🏆</div>
+
+          <div class="complete-box">
+            <p>Auto completata:</p>
+            <div class="part-tags">
+              ${CAR_PARTS.map(part => `<span class="part-tag" style="background:${part.color}">${escapeHtml(part.name)}</span>`).join('')}
+            </div>
+          </div>
+
+          <button class="primary-btn restart-btn" onclick="resetGame()">🔄 Nuova Sfida</button>
+        </section>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      let content = '';
+
+      if (state.gameState === 'setup') content = renderSetup();
+      if (state.gameState === 'playing') content = renderPlaying();
+      if (state.gameState === 'event') content = renderEvent();
+      if (state.gameState === 'winner') content = renderWinner();
+
+      app.innerHTML = `
+        <div class="container">
+          ${renderHeader()}
+          ${content}
+        </div>
+      `;
+    }
+
+    function changeTeams(delta) {
+      state.numTeams = Math.max(2, Math.min(6, state.numTeams + delta));
+      render();
+    }
+
+    window.initializeTeams = initializeTeams;
+    window.handleAnswer = handleAnswer;
+    window.nextTurn = nextTurn;
+    window.resetGame = resetGame;
+    window.changeTeams = changeTeams;
+
+    render();
+  </script>
+</body>
+</html>
